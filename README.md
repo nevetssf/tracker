@@ -1,6 +1,6 @@
-# eBay Price Tracker
+# Price Tracker
 
-A web application to track eBay item prices over time. Search for items by keywords, monitor price changes, and view results in a clean web interface.
+A web application to track item prices across multiple marketplaces. Currently supports eBay, with plans to add KEH.com, MPB.com, and other photography equipment marketplaces. Search for items by keywords, monitor price changes, and view results in a clean web interface.
 
 ## Features
 
@@ -10,14 +10,15 @@ A web application to track eBay item prices over time. Search for items by keywo
 - **Web interface**: Accessible from any device on your local network
 - **Tabbed navigation**: Separate tabs for different search queries
 - **Sortable tables**: Click column headers to sort results
-- **eBay API integration**: Uses official eBay Finding API
+- **Multi-marketplace support**: Designed to track prices across multiple sites
+- **eBay integration**: Uses official eBay Finding API (more marketplaces coming soon)
 
 ## Getting Started
 
 ### Prerequisites
 
 - Docker and Docker Compose
-- eBay Developer Account (for API credentials)
+- eBay Developer Account (for eBay API credentials)
 
 ### eBay API Setup
 

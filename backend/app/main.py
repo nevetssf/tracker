@@ -59,18 +59,18 @@ class ItemResponse(BaseModel):
 async def lifespan(app: FastAPI):
     """Startup and shutdown events."""
     # Startup
-    logger.info("Starting eBay Price Tracker API")
+    logger.info("Starting Price Tracker API")
     init_db()
     start_scheduler(settings.scan_schedule_hour, settings.scan_schedule_minute)
     yield
     # Shutdown
     stop_scheduler()
-    logger.info("Shutting down eBay Price Tracker API")
+    logger.info("Shutting down Price Tracker API")
 
 
 app = FastAPI(
-    title="eBay Price Tracker",
-    description="Track eBay item prices over time",
+    title="Price Tracker",
+    description="Track prices from multiple marketplaces (eBay, KEH, MPB, etc.)",
     version="0.1.0",
     lifespan=lifespan
 )
@@ -88,7 +88,7 @@ app.add_middleware(
 @app.get("/")
 async def root():
     """Health check endpoint."""
-    return {"status": "ok", "message": "eBay Price Tracker API"}
+    return {"status": "ok", "message": "Price Tracker API"}
 
 
 @app.get("/queries", response_model=List[SearchQueryResponse])

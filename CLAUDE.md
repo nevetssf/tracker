@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-An eBay price tracking application that monitors item listings, tracks price changes, and presents data through a web interface. The system runs scheduled scans, stores historical data, and provides a tabbed interface for managing multiple search queries.
+A multi-marketplace price tracking application that monitors item listings, tracks price changes, and presents data through a web interface. Currently supports eBay with plans to add KEH.com, MPB.com, and other photography equipment marketplaces. The system runs scheduled scans, stores historical data, and provides a tabbed interface for managing multiple search queries.
 
 **Tech Stack:**
 - Backend: Python 3.11 + FastAPI
 - Frontend: React 18 + Vite + TanStack Table
 - Database: SQLite (local file)
 - Scheduler: APScheduler
-- External API: eBay Finding API
+- Marketplace APIs: eBay Finding API (with more to be added)
 - Deployment: Docker + Docker Compose
 
 ## Development Commands
@@ -290,10 +290,21 @@ Currently no automated tests. When adding tests:
 
 ## Future Enhancements
 
-Potential features mentioned in requirements:
-- Support multiple marketplaces beyond eBay
-- Email/push notifications for price drops
-- Price history charts
-- Advanced filtering (price range, condition, location)
-- Export functionality (CSV, JSON)
-- User authentication for multi-user scenarios
+Planned features:
+- **KEH.com integration**: Add support for KEH Camera marketplace
+- **MPB.com integration**: Add support for MPB photo/video marketplace
+- **Additional marketplaces**: Support for other camera equipment sites
+- **Email/push notifications**: Alerts for price drops
+- **Price history charts**: Visual representation of price trends over time
+- **Advanced filtering**: Filter by price range, condition, location, seller rating
+- **Export functionality**: Export data to CSV, JSON
+- **User authentication**: Multi-user support for shared deployments
+
+### Adding New Marketplaces
+
+When adding a new marketplace (e.g., KEH, MPB):
+1. Create a new API client (e.g., `keh_api.py`, `mpb_api.py`) following the pattern in `ebay_api.py`
+2. Add marketplace-specific configuration to `config.py`
+3. Update `Item` model to handle marketplace-specific fields (consider adding a `source` field)
+4. Update scheduler to scan all configured marketplaces
+5. Update frontend to display marketplace source for each item
