@@ -1,12 +1,13 @@
 import httpx
 from typing import List, Dict, Optional
 from .config import settings
+from .marketplace_base import MarketplaceClient
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-class EbayAPIClient:
+class EbayAPIClient(MarketplaceClient):
     """Client for interacting with eBay Finding API."""
 
     # eBay Finding API endpoint
@@ -16,6 +17,15 @@ class EbayAPIClient:
         self.app_id = settings.ebay_app_id
         if not self.app_id:
             logger.warning("eBay App ID not configured. Set EBAY_APP_ID in .env")
+
+    @property
+    def marketplace_name(self) -> str:
+        """Return the marketplace identifier."""
+        return "ebay"
+
+    async def is_available(self) -> bool:
+        """Check if eBay API client is configured and available."""
+        return bool(self.app_id)
 
     async def search_items(self, keywords: str, limit: int = 100) -> List[Dict]:
         """
@@ -48,7 +58,10 @@ class EbayAPIClient:
                 response.raise_for_status()
                 data = response.json()
 
-                return self._parse_response(data)
+                items = self._parse_response(data)
+                # Filter results to only keep items that match the keywords
+                filtered_items = self._filter_by_keywords(items, keywords)
+                return filtered_items
 
         except httpx.HTTPError as e:
             logger.error(f"eBay API request failed: {e}")
@@ -95,7 +108,7 @@ class EbayAPIClient:
             positive_percentage = seller_info.get("positiveFeedbackPercent", [None])[0]
 
             return {
-                "ebay_item_id": raw_item.get("itemId", [""])[0],
+                "marketplace_item_id": raw_item.get("itemId", [""])[0],
                 "title": raw_item.get("title", [""])[0],
                 "condition": raw_item.get("condition", [{}])[0].get("conditionDisplayName", [""])[0],
                 "price": price,

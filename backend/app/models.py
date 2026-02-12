@@ -1,7 +1,17 @@
-from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, Float, DateTime, ForeignKey, Boolean, UniqueConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from .database import Base
+
+
+class User(Base):
+    """User account for authentication."""
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True)
+    hashed_password = Column(String)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 class SearchQuery(Base):
@@ -11,7 +21,9 @@ class SearchQuery(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, unique=True, index=True)  # e.g., "Nikon 85mm LTM"
     keywords = Column(String)  # Search keywords
+    marketplace = Column(String, nullable=True)  # Comma-separated: "ebay", "mpb", "ebay,mpb", etc.
     active = Column(Boolean, default=True)
+    display_order = Column(Integer, default=0, index=True)  # For drag-and-drop reordering
     created_at = Column(DateTime, default=datetime.utcnow)
     last_scanned_at = Column(DateTime, nullable=True)
 
@@ -19,11 +31,15 @@ class SearchQuery(Base):
 
 
 class Item(Base):
-    """Represents an eBay item being tracked."""
+    """Represents a marketplace item being tracked (eBay, MPB, KEH, etc.)."""
     __tablename__ = "items"
+    __table_args__ = (
+        UniqueConstraint('marketplace', 'marketplace_item_id', name='uix_marketplace_item'),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
-    ebay_item_id = Column(String, unique=True, index=True)
+    marketplace = Column(String, nullable=False, default="ebay", index=True)  # "ebay", "mpb", "keh", etc.
+    marketplace_item_id = Column(String, index=True)  # Unique within marketplace
     search_query_id = Column(Integer, ForeignKey("search_queries.id"))
 
     # Item details
@@ -49,6 +65,7 @@ class Item(Base):
     first_seen = Column(DateTime, default=datetime.utcnow)
     last_updated = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     is_active = Column(Boolean, default=True)  # False if listing ended
+    user_deleted = Column(Boolean, default=False)  # True if user dismissed/deleted this item
 
     search_query = relationship("SearchQuery", back_populates="items")
     price_history = relationship("PriceHistory", back_populates="item")

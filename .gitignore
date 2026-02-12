@@ -19,6 +19,9 @@ ENV/
 .env
 .env.local
 
+# User settings (persisted configuration)
+backend/user_settings.json
+
 # Node.js
 node_modules/
 npm-debug.log*
